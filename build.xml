@@ -1,0 +1,37 @@
+name: SonarQube Analysis
+
+on:
+  push:
+    branches:
+      - main  # Run SonarQube on push to main branch
+
+jobs:
+  sonarqube:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Cache SonarQube packages
+      uses: actions/cache@v3
+      with:
+        path: ~/.sonar/cache
+        key: ${{ runner.os }}-sonar
+
+    - name: Run SonarQube Scanner
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}  # Add this in GitHub Secrets
+        SONAR_HOST_URL: "https://sonarcloud.io"
+      run: |
+        mvn -f JournalApp clean verify sonar:sonar \
+          -Dsonar.projectKey=your_project_key \
+          -Dsonar.organization=your_organization \
+          -Dsonar.sources=JournalApp/src \
+          -Dsonar.java.binaries=JournalApp/target/classes
